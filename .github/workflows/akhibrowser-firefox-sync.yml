@@ -1,7 +1,7 @@
 # Merges Mozilla's firefox-ios main into the branch firefox-daily every day at 00:30 UTC, and at once when CISA's list of
 # exploited vulnerabilities gets a Firefox for iOS entry (checked every 2 hours). Nothing reaches main from here: a build
 # takes firefox-daily when it's ready. A conflict, or something AkhiBrowser removed coming back
-# (.github/scripts/firefox_sync_guard.py), stops it with an issue and a mail (.github/scripts/notify.sh).
+# (.github/scripts/firefox_sync_guard.py), stops it with an issue, without a mail.
 # firefox-daily keeps its merges, so a conflict solved there once stays solved; AkhiBrowser's main is merged into it first.
 # Secrets: AKHI_OPS_TOKEN (the mails; without it only the issue), AKHI_SUBMODULES_TOKEN (retries a refused push), AKHI_PUSH_TOKEN (a token with contents and workflows
 # write on this repository: Mozilla often changes files under .github/workflows, which the workflow's own token can't
@@ -115,7 +115,6 @@ jobs:
           if [ -z "$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')" ]; then
             gh issue create --title "$title" --body-file "$REPORT"
           fi
-          bash .github/scripts/notify.sh "AkhiBrowser: $title" "$REPORT"
 
       - name: Say what's urgent
         if: steps.merge.outputs.merged == 'true' && github.event.schedule == '45 */2 * * *'
